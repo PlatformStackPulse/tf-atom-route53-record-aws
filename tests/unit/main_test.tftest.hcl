@@ -6,8 +6,8 @@
 # Run specific:     terraform test -test-directory=tests/unit -run "creates_when_enabled"
 #
 # Assertions target plan-KNOWN values only (module enabled flag, resource
-# counts). Computed attributes such as fqdn/name/arn are unknown under a
-# mock provider and must not be asserted on.
+# counts, configured alias block). Computed attributes such as fqdn/name are
+# unknown under a mock provider and must not be asserted on.
 
 mock_provider "aws" {}
 
@@ -38,17 +38,17 @@ run "creates_when_enabled" {
 
   assert {
     condition     = length(aws_route53_record.this) == 1
-    error_message = "Exactly one standard route53 record should be planned when enabled and not an alias"
+    error_message = "Exactly one route53 record should be planned when enabled"
   }
 
   assert {
-    condition     = length(aws_route53_record.alias) == 0
-    error_message = "No alias record should be planned when is_alias is false"
+    condition     = length(aws_route53_record.this[0].alias) == 0
+    error_message = "No alias block should be configured when is_alias is false"
   }
 }
 
 # ---------------------------------------------------------------------------
-# Test: alias record path is selected when is_alias = true
+# Test: the single record carries an alias block when is_alias = true
 # ---------------------------------------------------------------------------
 run "creates_alias_when_is_alias" {
   command = plan
@@ -61,13 +61,13 @@ run "creates_alias_when_is_alias" {
   }
 
   assert {
-    condition     = length(aws_route53_record.alias) == 1
-    error_message = "Exactly one alias record should be planned when is_alias is true"
+    condition     = length(aws_route53_record.this) == 1
+    error_message = "Exactly one route53 record should be planned when is_alias is true"
   }
 
   assert {
-    condition     = length(aws_route53_record.this) == 0
-    error_message = "No standard record should be planned when is_alias is true"
+    condition     = length(aws_route53_record.this[0].alias) == 1
+    error_message = "The record should carry exactly one alias block when is_alias is true"
   }
 }
 
@@ -88,12 +88,7 @@ run "disabled_creates_nothing" {
 
   assert {
     condition     = length(aws_route53_record.this) == 0
-    error_message = "No standard record should be planned when the module is disabled"
-  }
-
-  assert {
-    condition     = length(aws_route53_record.alias) == 0
-    error_message = "No alias record should be planned when the module is disabled"
+    error_message = "No record should be planned when the module is disabled"
   }
 
   assert {
