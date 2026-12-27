@@ -17,3 +17,10 @@ resource "aws_route53_record" "this" {
     }
   }
 }
+
+# Releases before v1.1.0 kept alias records at aws_route53_record.alias. The move
+# stops an upgrade from destroying and recreating a live DNS record.
+moved {
+  from = aws_route53_record.alias
+  to   = aws_route53_record.this
+}
