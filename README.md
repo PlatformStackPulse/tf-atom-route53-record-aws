@@ -23,7 +23,7 @@ Terraform atom that manages a single AWS Route53 DNS record — either a standar
 
 ```hcl
 module "www_record" {
-  source = "git::https://github.com/PlatformStackPulse/tf-atom-route53-record-aws.git?ref=v1.0.0"
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-route53-record-aws.git?ref=v1.1.2"
 
   namespace = "eg"
   stage     = "prod"
@@ -38,7 +38,7 @@ module "www_record" {
 
 # Alias record (e.g. pointing an apex domain at a CloudFront distribution)
 module "apex_alias" {
-  source = "git::https://github.com/PlatformStackPulse/tf-atom-route53-record-aws.git?ref=v1.0.0"
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-route53-record-aws.git?ref=v1.1.2"
 
   namespace = "eg"
   stage     = "prod"
